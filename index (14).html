@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A little letter for you</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Dancing+Script:wght@500;700&display=swap">
+<style>
+:root{--navy:#0d1630;--ivory:#f6efdf;--gold:#b69255;--red:#8f2f35;--silver:#c9d0dc;--ink:#2b2523;--serif:"Cormorant Garamond",Georgia,serif;--hand:"Dancing Script","Segoe Script",cursive}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at top,#1d2c55,var(--navy) 65%) fixed var(--navy);color:var(--ivory);font:500 1.22rem/1.7 var(--serif);min-height:100vh;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.lights{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-around;border-top:1px solid #56628a;z-index:3}
+.lights i{width:7px;height:11px;margin-top:2px;border-radius:50%;background:#f0cf84;box-shadow:0 0 12px 3px #f0cf8488;animation:glow 3s ease-in-out infinite}
+.lights i:nth-child(3n){background:#c9545a;box-shadow:0 0 12px 3px #c9545a77;animation-delay:1s}
+.lights i:nth-child(3n+1){background:var(--silver);box-shadow:0 0 12px 3px #c9d0dc66;animation-delay:2s}
+@keyframes glow{50%{opacity:.45}}
+main{position:relative;z-index:1}
+.screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 20px;transition:opacity 1s}
+h1{font:500 2.4rem/1.2 var(--hand);margin-bottom:6px}
+.envelope{position:relative;width:min(88vw,380px);aspect-ratio:3/2;margin:80px 0 40px;perspective:900px}
+.back,.front,.flap,.peek{position:absolute;inset:0}
+.back{background:#d8cbb0;box-shadow:0 24px 50px #0008}
+.peek{inset:8% 6%;background:var(--ivory);color:var(--red);font:1.8rem var(--hand);padding-top:12px;transition:transform 1.2s ease 1.1s;z-index:1}
+.front{background:#eadfc6;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:2}
+.flap{bottom:40%;background:#e2d4b6;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .9s ease .5s,z-index 0s .9s;z-index:3}
+.seal{position:absolute;left:50%;top:58%;width:72px;height:72px;margin:-36px;border-radius:46% 54% 50% 50%;background:radial-gradient(circle at 35% 30%,#b8474e,var(--red) 55%,#5e1c22);box-shadow:0 4px 10px #0006;color:#f3c9bd;font-size:2rem;line-height:70px;z-index:4;transition:transform .6s,opacity .6s}
+.open .seal{transform:scale(1.35) rotate(18deg);opacity:0}
+.open .flap{transform:rotateX(180deg);z-index:0}
+.open .peek{transform:translateY(-55%)}
+button{font:600 1.15rem var(--serif);color:var(--ivory);background:var(--red);border:1px solid var(--gold);border-radius:40px;padding:12px 34px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--silver);outline-offset:3px}
+.hidden{display:none!important}
+.fade{opacity:0}
+#letter{transition:opacity 1.6s,transform 1.6s;padding:60px 14px 0}
+#letter.fade{transform:translateY(40px)}
+.paper{max-width:680px;margin:auto;color:var(--ink);background-color:var(--ivory);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E");padding:44px clamp(22px,7vw,64px);box-shadow:0 30px 70px #0009,inset 0 0 60px #b6925533;outline:1px solid var(--gold);outline-offset:-12px}
+.date{text-align:right;font-style:italic}
+h2{font:700 1.7rem/1.35 var(--hand);color:var(--red);margin:0 0 16px;text-align:center}
+p{margin-bottom:1.1em}
+hr{border:0;height:22px;margin:30px 0;background:linear-gradient(90deg,transparent,var(--gold),transparent) center/100% 1px no-repeat;text-align:center;overflow:visible}
+hr::after{content:"❄";color:var(--gold);background:var(--ivory);padding:0 12px;position:relative;top:-8px}
+svg.art{display:block;margin:0 auto 14px;fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linecap:round}
+.heart{background:#fffaf0;border:1px solid var(--gold);box-shadow:0 0 0 5px var(--ivory),0 0 0 6px var(--gold),0 0 40px #b6925566;padding:30px 22px;margin:44px 0;font-size:1.3rem}
+.line{font:700 1.65rem/1.45 var(--hand);color:var(--red);text-align:center;margin:26px 0}
+.sign{font:700 2.2rem/1.3 var(--hand);text-align:right}
+.end p{font:500 clamp(1.6rem,6vw,2.3rem)/1.4 var(--serif);max-width:560px}
+.end .m{font-family:var(--hand);color:#e8c98a}
+#music{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4;width:58px;height:58px;padding:0;border-radius:50%;background:#d6ad65;color:#0d1630;border:2px solid #f3dcae;display:grid;place-items:center;box-shadow:0 0 18px 4px #d6ad6588,0 6px 14px #0007;transition:transform .15s,filter .2s,background-color .3s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#music[hidden]{display:none}
+#music .note{width:28px;height:28px;fill:currentColor}
+#music small{position:absolute;top:-3px;right:-3px;width:22px;height:22px;border-radius:50%;background:#0d1630;color:#f6efdf;border:1px solid #d6ad65;font:700 .6rem/20px sans-serif;text-align:center}
+@media (hover:hover){#music:hover{filter:brightness(1.1);transform:translateY(-2px)}}
+#music:active{transform:scale(.9)}
+#music.playing{animation:pulse 2.2s ease-out infinite}
+#music.playing .note{animation:sway 1.6s ease-in-out infinite}
+#music:not(.playing){background:#b9a57f;border-color:var(--silver);box-shadow:0 6px 14px #0007}
+@keyframes pulse{0%{box-shadow:0 0 14px 3px #d6ad6599,0 0 0 0 #d6ad65cc}100%{box-shadow:0 0 22px 6px #d6ad6566,0 0 0 16px #d6ad6500}}
+@keyframes sway{50%{transform:translateY(-2px) rotate(10deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<noscript><style>#letter{display:block!important;opacity:1;transform:none}#intro button{display:none}</style></noscript>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<audio id="song" src="./song4u.mp3" loop preload="auto"></audio>
+<button id="music" type="button" aria-label="Play music" hidden><svg class="note" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l11-2v14.5a3 3 0 1 1-2-2.83V6.4l-7 1.3v10.8a3 3 0 1 1-2-2.83z"/></svg><small aria-hidden="true">▶</small></button>
+<main>
+<section class="screen" id="intro">
+<h1>A little letter for you.</h1>
+<p>December 25</p>
+<div class="envelope" id="env" aria-hidden="true">
+<div class="back"></div><div class="peek">For Andria</div><div class="front"></div><div class="flap"></div><div class="seal">♥</div>
+</div>
+<button id="open" type="button">Open your letter</button>
+</section>
+
+<div id="letter" class="hidden fade">
+<article class="paper" tabindex="-1">
+<p class="date">December 25, 12:00 AM</p>
+
+<section>
+<p>Merry Christmas, Andria.</p>
+<p>I hope your Christmas is a peaceful one. I hope there’s good food, people who make you laugh, and at least one quiet moment where everything feels light.</p>
+<p>I wanted to write you something that was more than a quick greeting. There are things I’ve carried for a while, and Christmas felt like a gentle time to set them down. I’m not writing to ask you for anything. I just want to be honest with you, one more time.</p>
+</section><hr>
+
+<section>
+<h2>The memories we shared</h2>
+<p>I still remember that you were the one who texted first. We were friends before anything else, and somewhere along the way I started looking at you differently.</p>
+<p>I remember the fun we had at school. I remember the phone calls when you missed my voice, and our silly little “baby time” moments that probably wouldn’t make sense to anyone but us. With you, I felt safe, and I felt like I could be completely myself.</p>
+<p>It wasn’t all perfect, and I won’t pretend it was. Things changed, and I’m not here to point at anyone. But the good parts were real, and they didn’t stop mattering when things ended. Thank you for them. Thank you for the conversations, the happiness, and the dreams we let ourselves talk about.</p>
+</section><hr>
+
+<section>
+<h2>The things I wish I had done differently</h2>
+<p>I’ve made choices I’m not proud of. Sometimes I replay them and wonder how things might have turned out if I had listened better, spoken sooner, or simply handled things with more care.</p>
+<p>I can’t go back, and I’m not asking you to help me feel better about it. That part is mine to learn from. I only want you to know that I do think about it, and that I’m sorry for the places where I fell short.</p>
+</section><hr>
+
+<section>
+<svg class="art" width="90" height="70" viewBox="0 0 90 70" aria-hidden="true"><circle cx="45" cy="44" r="22"/><path d="M36 22l9-14 9 14-9 6zM36 22h18"/></svg>
+<h2>The Promise Ring I Never Got to Give You.</h2>
+<p>There was a ring I meant to give you. I imagined the moment more than once: me probably nervous, trying to find the right words, and you looking at it before looking at me.</p>
+<p>That day never came. What an unlucky day, isn’t it? The one I kept picturing is the one that never showed up on any calendar.</p>
+<p>It was never about the ring being expensive or perfect. It stood for something I truly wanted to promise you: that I would choose you, take care of what we had, and keep trying to be someone you could feel sure about.</p>
+<p>You don’t owe me anything because of it. It’s only an intention I never got to finish, and I wanted you to know it was sincere.</p>
+</section><hr>
+
+<section>
+<svg class="art" width="90" height="50" viewBox="0 0 90 50" aria-hidden="true" style="fill:#b69255;stroke:none"><ellipse cx="45" cy="36" rx="13" ry="11"/><circle cx="27" cy="23" r="6"/><circle cx="38" cy="11" r="6"/><circle cx="52" cy="11" r="6"/><circle cx="63" cy="23" r="6"/></svg>
+<h2>A little something about Zenria</h2>
+<p>Zenria is doing okay. I still feed him and give him his baths, and I earn his food money like a very serious provider. He keeps going off on his little adventures, and I keep following along.</p>
+<p>We started raising him together, so watching him grow sometimes takes me back to that. It’s a small thing, but it’s a sweet one. You don’t need to worry about him. He’s looked after.</p>
+</section><hr>
+
+<section>
+<h2>The feelings that remain</h2>
+<p>I’m not going to hide it: I still love you.</p>
+<p>I’ve learned that love doesn’t always disappear just because circumstances change. It can get quieter. It can stop asking for things. But it stays, in the way I still care how you’re doing and still hope your days are kind to you.</p>
+<p>I don’t know if you feel anything like this, and I don’t expect you to. Your heart is yours, and wherever it is now, I respect that. This is just the truth about mine.</p>
+</section><hr>
+
+<section>
+<svg class="art" width="220" height="80" viewBox="0 0 220 80" aria-hidden="true"><path d="M10 70Q110 0 210 70" stroke-dasharray="2 8"/><path d="M55 30q12-12 20 2q8-14 20-2M130 24q10-10 17 2q7-12 17-2"/></svg>
+<h2>Two birds, one sky</h2>
+<p>I sometimes think of us as two birds. For a while we shared the same sky. We flew side by side, found our own little places to rest, and collected memories that only the two of us were there for.</p>
+<p>Then our paths turned, and we each kept flying.</p>
+<p>I don’t know where yours will take you, and I hope it’s somewhere wonderful. There’s a small part of me that hopes we might someday find ourselves beneath the same sky again. It isn’t a promise, and it isn’t something I’m waiting for you to fulfill. It’s just a quiet hope.</p>
+</section>
+
+<section class="heart">
+<h2>And if you’re reading this...</h2>
+<p>Hi, Andria.</p>
+<p>I didn’t know if you would ever open this. Maybe I imagined it staying sealed, a letter that only I knew about. But if you’re here, reading these words, then I want you to know that I meant every one of them.</p>
+<p>I haven’t forgotten. Not the memories, not the little things, and not the person you were to me.</p>
+<p>I still care. I still love you, in my own quiet way. It doesn’t need anything from you to be true.</p>
+<p class="line">You don’t have to reply. I just wanted you to know.</p>
+</section>
+
+<section>
+<h2>My Christmas wish for you</h2>
+<p>I wish you happiness, the kind that doesn’t need a special reason. I wish you peace when your mind is busy, and good health for you and the people you love.</p>
+<p>I wish you success in whatever you choose to chase, beautiful memories with people who treat you well, and a future full of good things.</p>
+<p>And even if our paths never cross again, I genuinely hope life treats you kindly.</p>
+<p class="sign">With love,<br>Carl</p>
+</section>
+</article>
+
+<section class="screen end">
+<p>Somewhere beneath the same sky, I hope life is kind to you.</p>
+<p class="m">Merry Christmas, Andria.</p>
+<p class="m">— Carl</p>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('open').onclick=()=>{
+  $('open').disabled=true;
+  music.hidden=false;
+  playSong();
+  $('env').classList.add('open');
+  setTimeout(()=>$('intro').classList.add('fade'),calm?0:2600);
+  setTimeout(()=>{
+    $('intro').classList.add('hidden');
+    $('letter').classList.remove('hidden');
+    scrollTo(0,0);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>$('letter').classList.remove('fade')));
+    document.querySelector('.paper').focus({preventScroll:true});
+  },calm?0:3600);
+};
+const song=$('song'),music=$('music');
+function showState(){
+  const on=!song.paused&&!song.error;
+  music.classList.toggle('playing',on);
+  music.querySelector('small').textContent=on?'❚❚':'▶';
+  const label=song.error?'Music unavailable. Tap to try again':on?'Pause music':'Play music';
+  music.setAttribute('aria-label',label);
+  music.title=label;
+}
+function playSong(){
+  if(song.error)song.load();
+  const started=song.play();
+  if(started)started.catch(showState);
+}
+['play','playing','pause','error'].forEach(e=>song.addEventListener(e,showState));
+music.onclick=()=>song.paused||song.error?playSong():song.pause();
+const c=$('sky'),x=c.getContext('2d');
+let w,h,dots;
+function size(){
+  w=c.width=innerWidth;h=c.height=innerHeight;
+  dots=Array.from({length:Math.min(130,w/6+40|0)},(_,i)=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.4,p:Math.random()*6,k:i%3}));
+  draw(0);
+}
+function draw(t){
+  x.clearRect(0,0,w,h);
+  for(const d of dots){
+    // 0: snow, 1: twinkling star, 2: rising gold particle
+    if(!calm){
+      if(d.k===0){d.y+=d.r*.35;d.x+=Math.sin(t/1400+d.p)*.25}
+      if(d.k===2)d.y-=.15;
+      if(d.y>h)d.y=0;
+      if(d.y<0)d.y=h;
+    }
+    x.globalAlpha=d.k===1?.3+.6*Math.abs(Math.sin(t/900+d.p)):.6;
+    x.fillStyle=d.k===2?'#d9b877':'#fff';
+    x.beginPath();x.arc(d.x,d.y,d.k===0?d.r*1.3:d.r*.8,0,7);x.fill();
+  }
+}
+addEventListener('resize',size);
+size();
+if(!calm)(function loop(t){draw(t||0);requestAnimationFrame(loop)})();
+</script>
+</body>
+</html>
